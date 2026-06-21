@@ -1,0 +1,132 @@
+<style>
+*{box-sizing:border-box}
+.mm-root{display:flex;flex-direction:column;align-items:center;padding:1.5rem 0 1rem;gap:0}
+.center-node{background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);border-radius:50%;width:96px;height:96px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:500;color:var(--color-text-primary);cursor:default;flex-shrink:0;line-height:1.3}
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin-top:16px}
+.branch{border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.branch-hdr{padding:10px 14px;font-size:13px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.branch-hdr:hover{opacity:.85}
+.branch-body{padding:0 12px 10px;display:none}
+.branch-body.open{display:block}
+.leaf{font-size:12px;color:var(--color-text-secondary);padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;display:flex;align-items:center;gap:6px;line-height:1.4}
+.leaf:last-child{border-bottom:none}
+.leaf:hover{color:var(--color-text-primary)}
+.leaf-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.caret{font-size:10px;color:var(--color-text-tertiary);transition:transform .2s}
+.caret.open{transform:rotate(90deg)}
+.seq{margin-top:16px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.seq-hdr{padding:10px 14px;font-size:13px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.seq-row{display:grid;grid-template-columns:80px 1fr;gap:0;border-top:0.5px solid var(--color-border-tertiary)}
+.seq-week{padding:8px 14px;font-size:11px;font-weight:500;color:var(--color-text-tertiary);border-right:0.5px solid var(--color-border-tertiary);display:flex;align-items:center}
+.seq-content{padding:8px 14px;font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.seq-content strong{color:var(--color-text-primary);font-weight:500}
+</style>
+<h2 class="sr-only">Product security learning path mind map — six interactive branches covering SDLC, scan types, standards, JFrog tools, learning resources, and a recommended study sequence</h2>
+<div class="mm-root">
+  <div class="center-node">Product<br>security<br>learning path</div>
+  <div class="branches" id="branches"></div>
+  <div class="seq" id="seq">
+    <div class="seq-hdr">Recommended learning sequence</div>
+  </div>
+</div>
+<script>
+const branches=[
+  {label:"SDLC phases",color:"#1D9E75",bg:"#E1F5EE",leaves:[
+    {text:"Planning — threat modeling, risk classification",q:"What threat modeling frameworks should I use in the planning phase?"},
+    {text:"Requirements — ASVS mapping, compliance alignment",q:"How do I write security requirements using OWASP ASVS?"},
+    {text:"Design — secure architecture review, secrets strategy",q:"What does a secure architecture review cover?"},
+    {text:"Development — SAST, SCA, secrets in IDE + CI",q:"What security tools integrate with the development IDE?"},
+    {text:"Testing — DAST, container scanning, pen testing",q:"How do I set up DAST scanning in my testing pipeline?"},
+    {text:"Deployment — policy gates, SBOM, image signing",q:"How do I enforce Xray security policy gates in CI/CD deployment?"},
+    {text:"Maintenance — continuous monitoring, CVE response",q:"How does JFrog Xray continuous monitoring work for deployed artifacts?"}
+  ]},
+  {label:"Scan types",color:"#534AB7",bg:"#EEEDFE",leaves:[
+    {text:"SCA — dependency and OSS vulnerability scanning",q:"Explain SCA and how JFrog Xray and Curation work together"},
+    {text:"SAST — static source code analysis",q:"What languages does JFrog Advanced Security SAST support?"},
+    {text:"Secret detection — keys, tokens, credentials in code",q:"What is the response plan when a secret is detected in git?"},
+    {text:"DAST — dynamic testing of running applications",q:"How does OWASP ZAP compare to Burp Suite for DAST?"},
+    {text:"IaC scanning — Terraform, Helm, K8s manifests",q:"How does JFrog JAS scan Terraform and Kubernetes IaC files?"},
+    {text:"Runtime — behavioral monitoring in production",q:"How does Falco detect runtime threats in containers?"},
+    {text:"SBOM — software bill of materials generation",q:"What is the difference between CycloneDX and SPDX SBOM formats?"}
+  ]},
+  {label:"Security standards",color:"#993C1D",bg:"#FAECE7",leaves:[
+    {text:"OWASP Top 10 — 10 critical web app risks (2021)",q:"Walk me through each of the OWASP Top 10 2021 categories"},
+    {text:"OWASP ASVS — 286 verification requirements, 3 levels",q:"How do I apply OWASP ASVS levels 1, 2, and 3 to my product?"},
+    {text:"NIST SSDF SP 800-218 — secure SDLC framework",q:"What does NIST SSDF require and how do I implement it?"},
+    {text:"SLSA — supply chain levels 1–4",q:"What are the SLSA supply chain security levels and how do I achieve them?"},
+    {text:"CIS Benchmarks — Docker, Kubernetes hardening",q:"What does the CIS Kubernetes benchmark require for cluster hardening?"},
+    {text:"OpenSSF Scorecard — OSS dependency health",q:"How do I use OpenSSF Scorecard to evaluate open source dependencies?"},
+    {text:"CycloneDX + SPDX — SBOM standards",q:"Which SBOM standard should I use — CycloneDX or SPDX?"}
+  ]},
+  {label:"JFrog toolchain",color:"#3B6D11",bg:"#EAF3DE",leaves:[
+    {text:"Xray — SCA, CVE scanning, binary analysis",q:"How do I configure JFrog Xray watches and policies?"},
+    {text:"Curation — block malicious packages at ingestion",q:"How does JFrog Curation block packages before they enter Artifactory?"},
+    {text:"JAS — SAST, secrets, IaC, contextual analysis",q:"What does JFrog Advanced Security contextual analysis do?"},
+    {text:"IDE Plugin — SAST + SCA in VS Code / IntelliJ",q:"How do I install and configure the JFrog IDE Plugin?"},
+    {text:"Frogbot — automated PR scanning and fix PRs",q:"How does JFrog Frogbot work with GitHub and GitLab?"},
+    {text:"Artifactory + SBOM — artifact inventory and BOM",q:"How do I generate a CycloneDX SBOM from JFrog Artifactory?"},
+    {text:"Xray policies + watches — CI/CD gate enforcement",q:"What is the difference between an Xray policy and a watch?"}
+  ]},
+  {label:"Compliance domains",color:"#185FA5",bg:"#E6F1FB",leaves:[
+    {text:"Application security — OWASP, CWE, ASVS",q:"What are the key application security standards I need to know?"},
+    {text:"Container + cloud — CIS Docker, CIS K8s, NIST 800-190",q:"How do CIS Benchmarks apply to container and Kubernetes security?"},
+    {text:"Supply chain — SLSA, OpenSSF, CISA guidance",q:"What is the CISA software supply chain security guidance?"},
+    {text:"Payment — PCI DSS requirements",q:"What does PCI DSS require for software security scanning?"},
+    {text:"Healthcare — HIPAA security rule",q:"What are the HIPAA security rule requirements for software?"},
+    {text:"Government — FedRAMP, NIST SP 800-53",q:"What does FedRAMP require for application security?"},
+    {text:"Privacy — GDPR, ISO 27001",q:"How does ISO 27001 relate to product security practices?"}
+  ]},
+  {label:"Learning resources",color:"#854F0B",bg:"#FAEEDA",leaves:[
+    {text:"JFrog Academy — free Xray, Curation, JAS courses",q:"What courses are available on JFrog Academy for security?"},
+    {text:"OWASP WebGoat + Juice Shop — hands-on practice",q:"How do I use OWASP WebGoat and Juice Shop to learn security?"},
+    {text:"SANS + GIAC — security training and certs",q:"Which SANS courses are most relevant for product security?"},
+    {text:"CSSLP — Certified Secure Software Lifecycle Professional",q:"What does the ISC2 CSSLP certification cover?"},
+    {text:"NVD + OSV + GitHub Advisory — CVE databases",q:"What is the difference between NVD, OSV, and GitHub Advisory Database?"},
+    {text:"Hack The Box + TryHackMe — practical labs",q:"What Hack The Box labs are most useful for web app security?"},
+    {text:"Linux Foundation — supply chain security course",q:"What does the Linux Foundation supply chain security course cover?"}
+  ]}
+];
+
+const weeks=[
+  {w:"Wk 1–2",c:"<strong>SDLC + threat modeling</strong> — NIST SSDF, OWASP Integration Guide, STRIDE framework practice"},
+  {w:"Wk 3–4",c:"<strong>OWASP Top 10</strong> — Read each category, practice on WebGoat or Juice Shop"},
+  {w:"Wk 5–6",c:"<strong>SCA + Xray</strong> — Configure Xray watch and policy, set up Curation for primary registry"},
+  {w:"Wk 7–8",c:"<strong>SAST + secrets</strong> — Install JFrog IDE Plugin, configure Gitleaks pre-commit hooks"},
+  {w:"Wk 9–10",c:"<strong>Deployment security</strong> — Xray CI/CD gate, SBOM from Artifactory, SLSA levels"},
+  {w:"Wk 11–12",c:"<strong>Runtime + maintenance</strong> — Falco in test cluster, Xray continuous monitoring alerts"},
+  {w:"Ongoing",c:"<strong>Monitor</strong> NVD/OSV/GitHub Advisory + pursue CSSLP or GIAC GWEB certification"}
+];
+
+const container=document.getElementById('branches');
+branches.forEach(b=>{
+  const div=document.createElement('div');
+  div.className='branch';
+  div.innerHTML=`<div class="branch-hdr" style="background:${b.bg};color:${b.color}" onclick="toggle(this)"><span>${b.label}</span><span class="caret">›</span></div><div class="branch-body"></div>`;
+  const body=div.querySelector('.branch-body');
+  b.leaves.forEach(l=>{
+    const leaf=document.createElement('div');
+    leaf.className='leaf';
+    leaf.innerHTML=`<span class="leaf-dot" style="background:${b.color}"></span><span>${l.text}</span>`;
+    leaf.addEventListener('click',()=>sendPrompt(l.q));
+    body.appendChild(leaf);
+  });
+  container.appendChild(div);
+});
+
+const seqEl=document.getElementById('seq');
+weeks.forEach(w=>{
+  const row=document.createElement('div');
+  row.className='seq-row';
+  row.innerHTML=`<div class="seq-week">${w.w}</div><div class="seq-content">${w.c}</div>`;
+  seqEl.appendChild(row);
+});
+
+function toggle(hdr){
+  const body=hdr.nextElementSibling;
+  const caret=hdr.querySelector('.caret');
+  const isOpen=body.classList.contains('open');
+  document.querySelectorAll('.branch-body.open').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.caret.open').forEach(c=>c.classList.remove('open'));
+  if(!isOpen){body.classList.add('open');caret.classList.add('open');}
+}
+</script>
